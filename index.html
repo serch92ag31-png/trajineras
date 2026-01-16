@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xochimilco Vibes | Trajineras VIP</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .animate-fadeIn { animation: fadeIn 1s ease-out; }
+        .animate-slideUp { animation: slideUp 0.5s ease-out; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* Estilos para el input date nativo */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: auto;
+            height: auto;
+            color: transparent;
+            background: transparent;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased pb-20 md:pb-0 relative">
+
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed w-full z-40 transition-all duration-300 bg-gradient-to-b from-black/60 to-transparent py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                <div class="w-10 h-10 bg-gradient-to-tr from-pink-500 to-yellow-400 rounded-full flex items-center justify-center text-white text-xl">🌺</div>
+                <span id="nav-logo-text" class="text-xl md:text-2xl font-bold text-white tracking-tight">
+                    Xochimilco<span class="text-pink-500">Vibes</span>
+                </span>
+            </div>
+            
+            <!-- Desktop Links -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#paquetes" class="nav-link font-medium text-white hover:text-pink-500 transition">Paquetes</a>
+                <a href="#armatupaquete" class="nav-link font-medium text-white hover:text-pink-500 transition">Arma tu Paquete</a>
+                <a href="#contacto" class="nav-link font-medium text-white hover:text-pink-500 transition">Contacto</a>
+            </div>
+
+            <!-- Icons -->
+            <div class="flex items-center gap-4">
+                <button onclick="toggleCart()" class="relative p-2 rounded-full text-white hover:bg-white/20 transition group" id="cart-btn">
+                    <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                    <span id="cart-badge" class="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full hidden">0</span>
+                </button>
+                <button onclick="toggleMenu()" class="md:hidden p-2 text-white" id="menu-btn">
+                    <i data-lucide="menu" class="w-7 h-7"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden bg-white border-t p-4 flex flex-col space-y-4 shadow-xl">
+            <a href="#paquetes" onclick="toggleMenu()" class="text-gray-800 font-medium block">Paquetes</a>
+            <a href="#armatupaquete" onclick="toggleMenu()" class="text-gray-800 font-medium block">Arma tu Paquete</a>
+            <a href="#contacto" onclick="toggleMenu()" class="text-gray-800 font-medium block">Contacto</a>
+        </div>
+    </nav>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-overlay" class="fixed inset-0 z-50 transform translate-x-full transition-transform duration-300">
+        <div class="absolute inset-0 bg-black/50" onclick="toggleCart()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
+            <div class="p-5 border-b flex justify-between items-center bg-gray-50">
+                <h2 class="text-xl font-bold flex items-center gap-2">
+                    <i data-lucide="shopping-cart" class="text-pink-500"></i> Tu Carrito
+                </h2>
+                <button onclick="toggleCart()" class="p-2 hover:bg-gray-200 rounded-full">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4">
+                <!-- Cart items will be injected here -->
+                <div class="text-center text-gray-400 mt-20">
+                    <i data-lucide="shopping-cart" class="w-12 h-12 mx-auto mb-4 opacity-30"></i>
+                    <p>Tu carrito está vacío.</p>
+                </div>
+            </div>
+
+            <div id="cart-footer" class="p-6 bg-gray-50 border-t hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-gray-600">Total</span>
+                    <span class="text-2xl font-bold text-gray-900" id="cart-total">$0 MXN</span>
+                </div>
+                <button onclick="checkout()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-xl shadow-lg flex items-center justify-center gap-2 transition transform hover:scale-[1.02]">
+                    <i data-lucide="message-circle"></i> Confirmar por WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="relative min-h-screen flex flex-col items-center justify-start pt-44 md:pt-64 overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1569408031336-f30c693a155c?auto=format&fit=crop&q=80&w=1920" class="w-full h-full object-cover" alt="Trajineras Xochimilco">
+            <div class="absolute inset-0 bg-black/40"></div>
+        </div>
+        
+        <div class="relative z-10 text-center px-4 max-w-5xl">
+            <span class="inline-block py-1 px-3 rounded-full bg-yellow-400 text-yellow-900 font-bold text-xs uppercase tracking-wider mb-6 animate-fadeIn">
+                Experiencia 100% Tradicional
+            </span>
+            <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-6 leading-tight drop-shadow-2xl animate-slideUp">
+                Vive la Magia de <br/>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300">
+                    Xochimilco
+                </span>
+            </h1>
+            <p class="text-lg md:text-xl text-gray-100 mb-20 max-w-2xl mx-auto font-light shadow-black drop-shadow-md animate-slideUp">
+                Elige entre nuestros paquetes todo incluido o diseña tu propia experiencia a medida.
+            </p>
+
+            <!-- Quick Search Bar -->
+            <div class="bg-white p-2 rounded-2xl shadow-2xl max-w-3xl mx-auto mb-16 flex flex-col md:flex-row gap-2 animate-slideUp relative z-20">
+                
+                <!-- Date Input -->
+                <div class="flex-1 bg-gray-50 rounded-xl px-4 py-3 flex items-center gap-3 border border-transparent hover:border-pink-200 transition cursor-pointer group relative">
+                    <input type="date" id="hero-date" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer z-30">
+                    <div class="bg-pink-100 p-2 rounded-full text-pink-600 group-hover:bg-pink-200 transition">
+                        <i data-lucide="calendar" class="w-5 h-5"></i>
+                    </div>
+                    <div class="text-left w-full">
+                        <span class="block text-xs text-gray-500 font-bold uppercase tracking-wider">Fecha</span>
+                        <span id="hero-date-display" class="block text-gray-900 font-medium truncate">Seleccionar día</span>
+                    </div>
+                </div>
+
+                <!-- Pax Input -->
+                <div class="flex-1 bg-gray-50 rounded-xl px-4 py-3 flex items-center gap-3 border border-transparent hover:border-blue-200 transition cursor-pointer group relative">
+                    <select id="hero-pax" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer z-30" onchange="updatePaxDisplay(this)">
+                        <option value="1-20">1 - 20 Pasajeros</option>
+                        <option value="20-40">20 - 40 Pasajeros (2 Trajineras)</option>
+                        <option value="+40">+40 Pasajeros (Grupo Grande)</option>
+                    </select>
+                    <div class="bg-blue-100 p-2 rounded-full text-blue-600 group-hover:bg-blue-200 transition">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </div>
+                    <div class="text-left w-full">
+                        <span class="block text-xs text-gray-500 font-bold uppercase tracking-wider">Personas</span>
+                        <span id="hero-pax-display" class="block text-gray-900 font-medium truncate">1 - 20 Pasajeros</span>
+                    </div>
+                </div>
+
+                <!-- Button -->
+                <a href="#armatupaquete" class="bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 text-white px-8 py-3 rounded-xl font-bold text-lg shadow-md transition transform hover:scale-[1.02] flex items-center justify-center gap-2 relative z-20">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                    Buscar Trajinera
+                </a>
+            </div>
+
+            <div class="flex justify-center pb-20">
+                <a href="#paquetes" class="text-white/80 hover:text-white flex items-center gap-2 text-sm font-medium transition hover:underline">
+                    Ver todos los paquetes <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Packages Section -->
+    <section id="paquetes" class="py-20 px-4 scroll-mt-28 bg-gray-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-pink-600 font-bold uppercase tracking-widest text-sm mb-2">Más Populares</h2>
+                <h3 class="text-4xl font-extrabold text-gray-900">Paquetes Listos</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="tours-container">
+                <!-- Tours injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Builder Section -->
+    <section id="armatupaquete" class="py-20 bg-white relative scroll-mt-20">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">Arma tu Paquete</h2>
+                <p class="text-xl text-gray-500">Personaliza cada detalle de tu visita.</p>
+            </div>
+
+            <!-- Steps -->
+            <div class="mb-12 hidden md:flex justify-between items-center max-w-3xl mx-auto relative">
+                <div class="absolute top-1/2 left-0 w-full h-1 bg-gray-100 -z-10"></div>
+                <!-- Step 1 -->
+                <div class="flex flex-col items-center gap-2 bg-white px-4 z-10">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shadow-lg ring-4 ring-white">1</div>
+                    <span class="text-sm font-bold text-gray-800">Duración</span>
+                </div>
+                <!-- Step 2 -->
+                <div class="flex flex-col items-center gap-2 bg-white px-4 z-10">
+                    <div class="w-10 h-10 rounded-full bg-yellow-500 text-white flex items-center justify-center font-bold shadow-lg ring-4 ring-white">2</div>
+                    <span class="text-sm font-bold text-gray-800">Música</span>
+                </div>
+                <!-- Step 3 -->
+                <div class="flex flex-col items-center gap-2 bg-white px-4 z-10">
+                    <div class="w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center font-bold shadow-lg ring-4 ring-white">3</div>
+                    <span class="text-sm font-bold text-gray-800">Comida</span>
+                </div>
+                <!-- Step 4 -->
+                <div class="flex flex-col items-center gap-2 bg-white px-4 z-10">
+                    <div class="w-10 h-10 rounded-full bg-purple-500 text-white flex items-center justify-center font-bold shadow-lg ring-4 ring-white">4</div>
+                    <span class="text-sm font-bold text-gray-800">Extras</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <!-- 1. Duración -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                        <div class="flex items-center gap-3 mb-6 pb-4 border-b">
+                            <div class="bg-blue-100 p-2 rounded-lg text-blue-600"><i data-lucide="clock"></i></div>
+                            <h3 class="text-xl font-bold">1. Elige la Duración</h3>
+                        </div>
+                        <div class="flex items-center justify-between bg-gray-50 p-6 rounded-xl">
+                            <div class="flex flex-col">
+                                <span class="font-bold text-gray-900 text-lg">Horas de recorrido</span>
+                                <span class="text-sm text-gray-500">$600 MXN por hora / trajinera</span>
+                            </div>
+                            <div class="flex items-center gap-4 bg-white p-2 rounded-full shadow-sm">
+                                <button onclick="updateHours(-1)" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 transition">
+                                    <i data-lucide="minus" class="w-4 h-4"></i>
+                                </button>
+                                <span id="builder-hours" class="text-2xl font-bold w-8 text-center">2</span>
+                                <button onclick="updateHours(1)" class="w-10 h-10 rounded-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center text-white transition">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Música -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                        <div class="flex items-center gap-3 mb-6 pb-4 border-b">
+                            <div class="bg-yellow-100 p-2 rounded-lg text-yellow-600"><i data-lucide="music"></i></div>
+                            <h3 class="text-xl font-bold">2. Ambientación Musical</h3>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="music-options">
+                            <!-- JS injected -->
+                        </div>
+                    </div>
+
+                    <!-- 3. Comida -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                        <div class="flex items-center gap-3 mb-6 pb-4 border-b">
+                            <div class="bg-green-100 p-2 rounded-lg text-green-600"><i data-lucide="smile"></i></div>
+                            <h3 class="text-xl font-bold">3. Alimentos</h3>
+                        </div>
+                        <div class="space-y-3" id="food-options">
+                             <!-- JS injected -->
+                        </div>
+                    </div>
+
+                    <!-- 4. Extras -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                        <div class="flex items-center gap-3 mb-6 pb-4 border-b">
+                            <div class="bg-purple-100 p-2 rounded-lg text-purple-600"><i data-lucide="star"></i></div>
+                            <h3 class="text-xl font-bold">4. Extras Especiales</h3>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4" id="extra-options">
+                             <!-- JS injected -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sticky Summary -->
+                <div class="lg:col-span-1">
+                    <div class="bg-gray-900 text-white rounded-3xl p-8 shadow-2xl sticky top-28">
+                        <h3 class="text-2xl font-bold mb-6">Resumen</h3>
+                        <div class="space-y-4 text-sm mb-8 border-t border-gray-700 pt-6" id="summary-list">
+                            <!-- JS injected -->
+                        </div>
+                        <div class="border-t border-gray-700 pt-6 mb-6">
+                            <div class="flex justify-between items-end">
+                                <span class="text-gray-400">Total</span>
+                                <span class="text-4xl font-bold text-green-400" id="builder-total">$1,200</span>
+                            </div>
+                        </div>
+                        <button onclick="addBuilderToCart()" class="w-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition flex justify-center items-center gap-2">
+                            <i data-lucide="shopping-cart"></i> Reservar Paquete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contacto" class="bg-white border-t border-gray-200 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+            <div class="col-span-1 md:col-span-2">
+                <span class="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">🌺 Xochimilco<span class="text-pink-600">Vibes</span></span>
+                <p class="text-gray-500 max-w-sm mt-4">Tradición y seguridad en cada viaje.</p>
+            </div>
+            <div>
+                <h4 class="font-bold text-gray-900 mb-4">Contacto</h4>
+                <ul class="space-y-2 text-gray-600">
+                    <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-pink-500"></i> 55 1234 5678</li>
+                    <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-blue-500"></i> Nativitas</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-gray-900 mb-4">Social</h4>
+                <div class="flex gap-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-pink-100 hover:text-pink-600 transition"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-blue-100 hover:text-blue-600 transition"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center text-gray-400 text-sm">© 2024 XochimilcoVibes.</div>
+    </footer>
+
+    <!-- Mobile Floating Cart -->
+    <div id="mobile-cart-btn" class="fixed bottom-4 right-4 left-4 md:left-auto md:w-auto z-30 hidden">
+        <button onclick="toggleCart()" class="w-full md:w-auto bg-gray-900 text-white px-6 py-4 rounded-full shadow-2xl flex items-center justify-between gap-4 animate-slideUp">
+            <div class="flex items-center gap-2">
+                <div id="mobile-cart-count" class="bg-red-500 text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">0</div>
+                <span class="font-bold">Ver Carrito</span>
+            </div>
+            <span id="mobile-cart-total" class="font-bold text-green-400">$0</span>
+        </button>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Data ---
+        const TOURS = [
+            { id: 101, title: "Paseo Tradicional", price: 600, unit: "hora", image: "https://images.unsplash.com/photo-1585973789429-3736774900dc?auto=format&fit=crop&q=80&w=800", features: ["Renta de trajinera completa", "Bocina Bluetooth", "Mesa central", "Capacidad 20 personas"], badge: "Básico", popular: false },
+            { id: 102, title: "Fiesta Mexicana", price: 2800, unit: "paquete", image: "https://images.unsplash.com/photo-1518105779142-d975f22f1b0a?auto=format&fit=crop&q=80&w=800", features: ["3 Horas de recorrido", "1 hr de Mariachi", "Botella de Tequila", "Hielera con refrescos"], badge: "Más Vendido", popular: true },
+            { id: 103, title: "Cumpleaños VIP", price: 4500, unit: "paquete", image: "https://images.unsplash.com/photo-1605650172600-244e45d81b85?auto=format&fit=crop&q=80&w=800", features: ["4 Horas de servicio", "Nombre del festejado en flores", "Pastel", "Comida buffet para 10"], badge: "Premium", popular: false }
+        ];
+
+        const MUSIC_OPTIONS = [
+            { id: 'none', label: 'Sin Música en vivo (Solo Bocina)', price: 0 },
+            { id: 'mariachi', label: 'Mariachi (1 hora)', price: 2200 },
+            { id: 'norteno', label: 'Norteño (1 hora)', price: 1800 },
+            { id: 'marimba', label: 'Marimba (1 hora)', price: 1500 },
+        ];
+
+        const FOOD_OPTIONS = [
+            { id: 'none', label: 'Sin alimentos (Llevo los míos)', price: 0 },
+            { id: 'snacks', label: 'Botana Mexicana (para 10 pax)', price: 800 },
+            { id: 'tacos', label: 'Taquiza de Guisados (para 10 pax)', price: 2500 },
+            { id: 'complete', label: 'Menú Completo 3 Tiempos (para 10 pax)', price: 3500 },
+        ];
+
+        const EXTRA_OPTIONS = [
+            { id: 'name', label: 'Portada con Nombre Personalizado', price: 400 },
+            { id: 'beer', label: 'Cartón de Cervezas (24)', price: 950 },
+            { id: 'dolls', label: 'Visita a Isla de las Muñecas (Entrada)', price: 50 },
+            { id: 'flowers', label: 'Ramo de Rosas', price: 350 },
+        ];
+
+        // --- State ---
+        let cart = [];
+        let builderState = {
+            hours: 2,
+            music: 'none',
+            food: 'none',
+            extras: []
+        };
+        let searchData = { date: '', pax: '1-20' };
+
+        // --- Init ---
+        window.addEventListener('load', () => {
+            renderTours();
+            renderBuilderOptions();
+            updateBuilderSummary();
+            lucide.createIcons();
+
+            // Configurar fecha mínima
+            const dateInput = document.getElementById('hero-date');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.min = today;
+            dateInput.max = "2026-12-31";
+            
+            // Listeners
+            dateInput.addEventListener('change', (e) => {
+                searchData.date = e.target.value;
+                document.getElementById('hero-date-display').textContent = e.target.value || "Seleccionar día";
+            });
+
+            window.addEventListener('scroll', () => {
+                const navbar = document.getElementById('navbar');
+                const text = document.getElementById('nav-logo-text');
+                const cartBtn = document.getElementById('cart-btn');
+                const menuBtn = document.getElementById('menu-btn');
+                const links = document.querySelectorAll('.nav-link');
+
+                if (window.scrollY > 20) {
+                    navbar.classList.remove('bg-gradient-to-b', 'from-black/60');
+                    navbar.classList.add('bg-white/95', 'backdrop-blur-md', 'shadow-lg');
+                    text.classList.remove('text-white');
+                    text.classList.add('text-gray-900');
+                    cartBtn.classList.remove('text-white');
+                    cartBtn.classList.add('text-gray-700');
+                    menuBtn.classList.remove('text-white');
+                    menuBtn.classList.add('text-gray-700');
+                    links.forEach(l => {
+                        l.classList.remove('text-white');
+                        l.classList.add('text-gray-600');
+                    });
+                } else {
+                    navbar.classList.add('bg-gradient-to-b', 'from-black/60');
+                    navbar.classList.remove('bg-white/95', 'backdrop-blur-md', 'shadow-lg');
+                    text.classList.add('text-white');
+                    text.classList.remove('text-gray-900');
+                    cartBtn.classList.add('text-white');
+                    cartBtn.classList.remove('text-gray-700');
+                    menuBtn.classList.add('text-white');
+                    menuBtn.classList.remove('text-gray-700');
+                    links.forEach(l => {
+                        l.classList.add('text-white');
+                        l.classList.remove('text-gray-600');
+                    });
+                }
+            });
+        });
+
+        // --- Render Functions ---
+        function renderTours() {
+            const container = document.getElementById('tours-container');
+            container.innerHTML = TOURS.map(tour => `
+                <div class="bg-white rounded-3xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group">
+                    <div class="h-60 relative overflow-hidden">
+                        <div class="absolute top-4 left-4 z-10">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-white/90 backdrop-blur shadow-sm ${tour.popular ? 'text-yellow-600' : 'text-gray-600'}">
+                                ${tour.badge}
+                            </span>
+                        </div>
+                        <img src="${tour.image}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700" alt="${tour.title}">
+                    </div>
+                    <div class="p-8">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">${tour.title}</h3>
+                        <div class="flex items-baseline gap-1 mb-6">
+                            <span class="text-3xl font-extrabold text-pink-600">$${tour.price.toLocaleString()}</span>
+                            <span class="text-gray-400 text-sm font-medium">/ ${tour.unit}</span>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            ${tour.features.map(f => `
+                                <li class="flex items-start text-gray-600 text-sm">
+                                    <i data-lucide="check" class="w-5 h-5 text-green-500 mr-2 flex-shrink-0"></i>
+                                    ${f}
+                                </li>
+                            `).join('')}
+                        </ul>
+                        <button onclick='addToCart(${JSON.stringify(tour)})' class="w-full py-3 rounded-xl bg-gray-900 text-white font-bold hover:bg-pink-600 transition flex justify-center items-center gap-2">
+                            <i data-lucide="shopping-cart" class="w-5 h-5"></i> Agregar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderBuilderOptions() {
+            // Music
+            document.getElementById('music-options').innerHTML = MUSIC_OPTIONS.map(opt => `
+                <button onclick="setBuilder('music', '${opt.id}')" class="p-4 rounded-xl border-2 text-left transition flex flex-col justify-center h-full ${builderState.music === opt.id ? 'border-yellow-400 bg-yellow-50' : 'border-gray-100 hover:border-gray-200'}">
+                    <span class="font-bold text-gray-800">${opt.label}</span>
+                    <span class="${opt.price > 0 ? 'text-yellow-600 font-bold' : 'text-gray-400'} text-sm mt-1">${opt.price > 0 ? '+$'+opt.price : 'Incluido'}</span>
+                </button>
+            `).join('');
+
+            // Food
+            document.getElementById('food-options').innerHTML = FOOD_OPTIONS.map(opt => `
+                <button onclick="setBuilder('food', '${opt.id}')" class="w-full p-4 rounded-xl border-2 text-left transition flex justify-between items-center ${builderState.food === opt.id ? 'border-green-500 bg-green-50' : 'border-gray-100 hover:border-gray-200'}">
+                    <span class="font-medium">${opt.label}</span>
+                    ${opt.price > 0 ? `<span class="text-sm font-bold text-green-700">+$${opt.price}</span>` : ''}
+                </button>
+            `).join('');
+
+            // Extras
+            document.getElementById('extra-options').innerHTML = EXTRA_OPTIONS.map(opt => `
+                <div onclick="toggleExtra('${opt.id}')" class="cursor-pointer p-4 rounded-xl border-2 transition flex flex-col items-center text-center ${builderState.extras.includes(opt.id) ? 'border-purple-500 bg-purple-50' : 'border-gray-100 hover:border-gray-200'}">
+                    <span class="font-bold text-gray-800 mb-1">${opt.label}</span>
+                    <span class="text-purple-600 font-bold text-sm">+$${opt.price}</span>
+                </div>
+            `).join('');
+        }
+
+        // --- Logic Functions ---
+        
+        function updatePaxDisplay(select) {
+            searchData.pax = select.value;
+            const text = select.options[select.selectedIndex].text;
+            document.getElementById('hero-pax-display').textContent = text.length > 20 ? text.substring(0, 18) + '...' : text;
+        }
+
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function toggleCart() {
+            const cartOverlay = document.getElementById('cart-overlay');
+            if (cartOverlay.classList.contains('translate-x-full')) {
+                cartOverlay.classList.remove('translate-x-full');
+            } else {
+                cartOverlay.classList.add('translate-x-full');
+            }
+        }
+
+        function addToCart(item) {
+            cart.push({ ...item, cartId: Date.now() + Math.random() });
+            renderCart();
+            toggleCart(); // Open cart
+            // Ensure cart is open (remove class)
+            document.getElementById('cart-overlay').classList.remove('translate-x-full');
+        }
+
+        function removeFromCart(cartId) {
+            cart = cart.filter(item => item.cartId !== cartId);
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const footer = document.getElementById('cart-footer');
+            const badge = document.getElementById('cart-badge');
+            const mobileBtn = document.getElementById('mobile-cart-btn');
+
+            badge.textContent = cart.length;
+            badge.classList.toggle('hidden', cart.length === 0);
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-gray-400 mt-20">
+                        <i data-lucide="shopping-cart" class="w-12 h-12 mx-auto mb-4 opacity-30"></i>
+                        <p>Tu carrito está vacío.</p>
+                    </div>
+                `;
+                footer.classList.add('hidden');
+                mobileBtn.classList.add('hidden');
+            } else {
+                let total = cart.reduce((acc, item) => acc + item.price, 0);
+                
+                container.innerHTML = cart.map(item => `
+                    <div class="flex gap-4 bg-white p-3 rounded-xl border shadow-sm relative">
+                        <img src="${item.image}" class="w-20 h-20 object-cover rounded-lg bg-gray-200">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-sm text-gray-900">${item.title}</h3>
+                            ${item.description ? `<p class="text-xs text-gray-500 line-clamp-2 mt-1">${item.description}</p>` : ''}
+                            <p class="text-pink-600 font-bold mt-2">$${item.price.toLocaleString()} MXN</p>
+                        </div>
+                        <button onclick="removeFromCart(${item.cartId})" class="absolute top-2 right-2 p-1.5 text-gray-400 hover:text-red-500">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `).join('');
+                
+                document.getElementById('cart-total').textContent = `$${total.toLocaleString()} MXN`;
+                document.getElementById('mobile-cart-count').textContent = cart.length;
+                document.getElementById('mobile-cart-total').textContent = `$${total.toLocaleString()}`;
+                
+                footer.classList.remove('hidden');
+                mobileBtn.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // --- Builder Logic ---
+        function updateHours(delta) {
+            builderState.hours = Math.max(1, builderState.hours + delta);
+            document.getElementById('builder-hours').textContent = builderState.hours;
+            updateBuilderSummary();
+        }
+
+        function setBuilder(type, value) {
+            builderState[type] = value;
+            renderBuilderOptions();
+            updateBuilderSummary();
+        }
+
+        function toggleExtra(id) {
+            const idx = builderState.extras.indexOf(id);
+            if (idx === -1) builderState.extras.push(id);
+            else builderState.extras.splice(idx, 1);
+            renderBuilderOptions();
+            updateBuilderSummary();
+        }
+
+        function updateBuilderSummary() {
+            const pricePerHour = 600;
+            let total = builderState.hours * pricePerHour;
+            
+            const musicItem = MUSIC_OPTIONS.find(m => m.id === builderState.music);
+            if(musicItem) total += musicItem.price;
+
+            const foodItem = FOOD_OPTIONS.find(f => f.id === builderState.food);
+            if(foodItem) total += foodItem.price;
+
+            let extrasHTML = '';
+            builderState.extras.forEach(id => {
+                const item = EXTRA_OPTIONS.find(e => e.id === id);
+                if(item) {
+                    total += item.price;
+                    extrasHTML += `<div class="flex justify-between"><span class="text-gray-400">${item.label}</span><span>+$${item.price}</span></div>`;
+                }
+            });
+
+            document.getElementById('builder-total').textContent = `$${total.toLocaleString()}`;
+
+            let html = `
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Trajinera (${builderState.hours} hrs)</span>
+                    <span>$${(builderState.hours * pricePerHour).toLocaleString()}</span>
+                </div>
+            `;
+            
+            if(musicItem && musicItem.price > 0) {
+                html += `<div class="flex justify-between"><span class="text-gray-400">Música</span><span>+$${musicItem.price}</span></div>`;
+            }
+            if(foodItem && foodItem.price > 0) {
+                html += `<div class="flex justify-between"><span class="text-gray-400">Alimentos</span><span>+$${foodItem.price}</span></div>`;
+            }
+            html += extrasHTML;
+
+            document.getElementById('summary-list').innerHTML = html;
+        }
+
+        function addBuilderToCart() {
+            const pricePerHour = 600;
+            let total = builderState.hours * pricePerHour;
+            
+            const musicItem = MUSIC_OPTIONS.find(m => m.id === builderState.music);
+            if(musicItem) total += musicItem.price;
+
+            const foodItem = FOOD_OPTIONS.find(f => f.id === builderState.food);
+            if(foodItem) total += foodItem.price;
+
+            let extraLabels = [];
+            builderState.extras.forEach(id => {
+                const item = EXTRA_OPTIONS.find(e => e.id === id);
+                if(item) {
+                    total += item.price;
+                    extraLabels.push(item.label);
+                }
+            });
+
+            const description = [
+                `${builderState.hours} Horas`,
+                musicItem && musicItem.id !== 'none' ? musicItem.label : null,
+                foodItem && foodItem.id !== 'none' ? foodItem.label : null,
+                ...extraLabels
+            ].filter(Boolean).join(', ');
+
+            addToCart({
+                title: "Paquete Personalizado",
+                price: total,
+                image: "https://images.unsplash.com/photo-1596135810283-e02c6b45494d?auto=format&fit=crop&q=80&w=400",
+                description: description
+            });
+        }
+
+        function checkout() {
+            if (cart.length === 0) return;
+            let message = "Hola Trajineras Mágicas, me gustaría reservar lo siguiente:%0A%0A";
+            
+            cart.forEach((item, idx) => {
+                message += `*${idx + 1}. ${item.title}* - $${item.price}%0A`;
+                if(item.description) message += `   (${item.description})%0A`;
+            });
+
+            let total = cart.reduce((acc, item) => acc + item.price, 0);
+            message += `%0A*TOTAL: $${total} MXN*`;
+            message += "%0A%0A¿Tienen disponibilidad?";
+            
+            if (searchData.date) message += `%0AFecha deseada: ${searchData.date}`;
+
+            window.open(`https://wa.me/525512345678?text=${message}`, '_blank');
+        }
+    </script>
+</body>
+</html>
